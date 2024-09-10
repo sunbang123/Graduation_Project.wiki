@@ -1,5 +1,5 @@
 
-1. 라즈베리파이 스마트홈
+# 1. 라즈베리파이 스마트홈
 
 기획 의도:
 
@@ -20,7 +20,9 @@ rasberry pi, Arduino
 
 <img width="800" alt="image" src="https://github.com/user-attachments/assets/0e45246c-d727-47c3-816a-8d1db58a3173">
 
-2. 아두이노 스마트 탁상시계
+* * *
+
+# 2. 아두이노 스마트 탁상시계
 
 기획 의도:
 
@@ -41,7 +43,9 @@ Arduino
 
 <img width="800" alt="image" src="https://github.com/user-attachments/assets/94d37dce-0e7f-40ac-a401-bd21ff8ebb10">
 
-3. 맛집지도 APP
+* * *
+
+# 3. 맛집지도 APP
 
 기획 의도:
 
