@@ -1,3 +1,7 @@
+
+<img width="594" alt="image" src="https://github.com/user-attachments/assets/be066fbf-262f-48e5-a065-2a8035c7fc22">
+
+
 # 스마트홈 프로젝트
 
 ## 목차
