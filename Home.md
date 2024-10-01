@@ -5,3 +5,7 @@
 - [week_1 (프로젝트 기획안)](https://github.com/sunbang123/Graduation_Project/wiki/week_1-(%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EA%B8%B0%ED%9A%8D%EC%95%88))
 
 - [week_2(프로젝트 기획안 ‐ 수정)](https://github.com/sunbang123/Graduation_Project/wiki/week_2(%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EA%B8%B0%ED%9A%8D%EC%95%88-%E2%80%90-%EC%88%98%EC%A0%95))
+
+* * *
+
+- [라즈베리파이 스마트홈 시스템](https://github.com/sunbang123/Graduation_Project/wiki/%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4-%EC%8A%A4%EB%A7%88%ED%8A%B8%ED%99%88-%EC%8B%9C%EC%8A%A4%ED%85%9C)
