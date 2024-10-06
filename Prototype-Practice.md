@@ -34,3 +34,8 @@ while True:
   print("no motion")
 ```
 - 움직임이 감지되면 LED가 동작하고 설정한 일정 시간 뒤에 꺼짐. 동작 시간은 코드 또는 모듈 저항기를 통해 설정
+
+### 실습 장치
+
+<img width=500px src="https://github.com/user-attachments/assets/6ef29528-4b23-4832-8f5b-a79d241a3110">
+- 그림과 똑같은 모션센서를 사용함.
