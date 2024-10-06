@@ -37,5 +37,6 @@ while True:
 
 ### 실습 장치
 
-<img width=500px src="https://github.com/user-attachments/assets/6ef29528-4b23-4832-8f5b-a79d241a3110">
-- 그림과 똑같은 모션센서를 사용함.
+<img width=300px src="https://github.com/user-attachments/assets/6ef29528-4b23-4832-8f5b-a79d241a3110">
+
+- 구조도 그림과 똑같은 모션센서를 사용함.
