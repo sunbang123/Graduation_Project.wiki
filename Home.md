@@ -9,3 +9,7 @@
 * * *
 
 - [라즈베리파이 스마트홈 시스템](https://github.com/sunbang123/Graduation_Project/wiki/%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4-%EC%8A%A4%EB%A7%88%ED%8A%B8%ED%99%88-%EC%8B%9C%EC%8A%A4%ED%85%9C)
+
+* * *
+
+- [Prototype Practice](https://github.com/sunbang123/Graduation_Project/wiki/Prototype-Practice)
