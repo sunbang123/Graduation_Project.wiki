@@ -4,8 +4,9 @@
 > - Raspberry Pi 실습 구현
 > - Node-RED 플로우 구현
 > - Home Assistant 연동
+* * *
 
-## 모션 센서 실습
+# 모션 센서 실습
 
 ### 기능 작동 방식
 <img width=500px src="https://github.com/user-attachments/assets/624211c7-3530-4763-a53c-475af669c678">
@@ -42,10 +43,9 @@ while True:
 - 구조도 그림과 똑같은 모션센서를 사용함.
 
 * * *
+# 🌱 ESP32 및 라즈베리 파이 5를 이용한 토양 수분 센서 실습 가이드 (AWS IoT & Node-RED)
 
-# 🌱 ESP32 및 라즈베리 파이 5를 이용한 토양 수분 센서 실습 가이드
-
-ESP32와 라즈베리 파이 5를 활용하여 스마트 화분 시스템을 만들어봅시다!
+ESP32와 라즈베리 파이 5를 활용하여 AWS IoT Core와 Node-RED를 사용하는 스마트 화분 시스템을 만들어봅시다!
 
 ## 📋 준비물
 
@@ -56,144 +56,178 @@ ESP32와 라즈베리 파이 5를 활용하여 스마트 화분 시스템을 만
 | 아날로그 토양 수분 센서 | 1 |
 | 점퍼 와이어 | 다수 |
 | 브레드보드 | 1 |
-| 마이크로 SD 카드 (64GB) | 1 |
+| 마이크로 SD 카드 (16GB 이상) | 1 |
 | USB 케이블 (ESP32용) | 1 |
 
 ## 🔧 하드웨어 설정
 
 1. 토양 수분 센서를 ESP32의 아날로그 핀(예: GPIO 36)에 연결
 2. ESP32를 USB 케이블을 통해 라즈베리 파이 5에 연결
-3. (선택) 워터 펌프를 ESP32의 디지털 출력 핀에 연결
 
 ## 구조도
 
-<img width="554" alt="image" src="https://github.com/user-attachments/assets/c6f5e4a9-c346-43ac-af66-3a49fee922f9">
+```
+[토양 수분 센서] --> [ESP32] --> [AWS IoT Core] --> [Node-RED (라즈베리 파이 5에서 실행)]
+```
 
-- 라즈베리 파이 5와 ESP32: USB 케이블을 통해 연결됩니다. 이는 전원 공급과 데이터 통신을 위한 것입니다.
 - ESP32와 토양 수분 센서:
   - GPIO 36 (ADC): ESP32의 아날로그 입력 핀에 센서의 아날로그 출력을 연결합니다.
   - 3.3V: ESP32의 3.3V 출력을 센서의 VCC에 연결합니다.
   - GND: ESP32의 GND를 센서의 GND에 연결합니다.
 
-- 구체적인 연결 방법:
-  - 라즈베리 파이 5: USB 포트를 통해 ESP32와 연결됩니다.
-  - ESP32: GPIO 36 (ADC): 토양 수분 센서의 아날로그 출력 핀에 연결
-  - 3.3V: 토양 수분 센서의 VCC에 연결
-  - GND: 토양 수분 센서의 GND에 연결
-  - 토양 수분 센서:
-    - VCC: ESP32의 3.3V에 연결
-    - GND: ESP32의 GND에 연결
-    - 아날로그 출력: ESP32의 GPIO 36 (ADC)에 연결
-
 ## 💻 소프트웨어 설정
 
 ### 라즈베리 파이 5 설정
+
 1. 라즈베리 파이 OS (64비트) 설치
-2. 필요한 라이브러리 설치: 
+2. Node-RED 설치:
    ```
-   pip install paho-mqtt
+   bash <(curl -sL https://raw.githubusercontent.com/node-red/linux-installers/master/deb/update-nodejs-and-nodered)
+   ```
+3. Node-RED 자동 시작 설정:
+   ```
+   sudo systemctl enable nodered.service
    ```
 
 ### ESP32 설정
+
 1. Arduino IDE 설치 및 ESP32 보드 매니저 추가
-2. ESP32 보드용 Arduino 코드 작성 및 업로드
+2. 필요한 라이브러리 설치:
+   - `MQTT` by Joel Gaehwiler
+   - `ArduinoJson` by Benoit Blanchon
+3. ESP32 보드용 Arduino 코드 작성 및 업로드
 
-## 🔍 ESP32에서 센서 데이터 읽기
+### AWS IoT Core 설정
 
-ESP32는 내장 ADC를 사용하여 아날로그 센서 데이터를 직접 읽을 수 있습니다:
+1. AWS 계정 생성 (아직 없는 경우)
+2. AWS IoT Core에서 새 "사물" 생성
+3. 인증서 및 키 다운로드
+4. 정책 생성 및 연결
+
+## 🔍 ESP32에서 센서 데이터 읽기 및 AWS IoT로 전송
 
 ```cpp
+#include <WiFiClientSecure.h>
+#include <MQTTClient.h>
+#include <ArduinoJson.h>
+#include "WiFi.h"
+#include "secrets.h"
+
 const int soilMoisturePin = 36;  // GPIO 36 (ADC0)
 
-void setup() {
-  Serial.begin(115200);
+WiFiClientSecure net = WiFiClientSecure();
+MQTTClient client = MQTTClient(256);
+
+void connectAWS()
+{
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+
+  Serial.println("Connecting to Wi-Fi");
+
+  while (WiFi.status() != WL_CONNECTED){
+    delay(500);
+    Serial.print(".");
+  }
+
+  // Configure WiFiClientSecure to use the AWS IoT device credentials
+  net.setCACert(AWS_CERT_CA);
+  net.setCertificate(AWS_CERT_CRT);
+  net.setPrivateKey(AWS_CERT_PRIVATE);
+
+  // Connect to the MQTT broker on the AWS endpoint we defined earlier
+  client.begin(AWS_IOT_ENDPOINT, 8883, net);
+
+  // Create a message handler
+  client.onMessage(messageHandler);
+
+  Serial.print("Connecting to AWS IOT");
+
+  while (!client.connect(THINGNAME)) {
+    Serial.print(".");
+    delay(100);
+  }
+
+  if(!client.connected()){
+    Serial.println("AWS IoT Timeout!");
+    return;
+  }
+
+  Serial.println("AWS IoT Connected!");
 }
 
-void loop() {
+void publishMessage()
+{
   int moistureValue = analogRead(soilMoisturePin);
   int moisturePercent = map(moistureValue, 4095, 0, 0, 100);
   
-  Serial.printf("Moisture: %d%%\n", moisturePercent);
+  StaticJsonDocument<200> doc;
+  doc["moisture"] = moisturePercent;
+  char jsonBuffer[512];
+  serializeJson(doc, jsonBuffer);
+
+  client.publish("garden/moisture", jsonBuffer);
+}
+
+void setup() {
+  Serial.begin(115200);
+  connectAWS();
+}
+
+void loop() {
+  publishMessage();
+  client.loop();
   delay(1000);
 }
+
+void messageHandler(String &topic, String &payload) {
+  Serial.println("incoming: " + topic + " - " + payload);
+}
+```
+
+## 🐍 Node-RED 플로우
+
+1. Node-RED 대시보드에 접속 (기본 주소: `http://라즈베리파이IP:1880`)
+2. 다음과 같은 플로우를 생성:
+
+```
+[mqtt in] --> [json] --> [function] --> [dashboard]
+```
+
+- `mqtt in` 노드: AWS IoT Core의 MQTT 브로커에 연결
+- `json` 노드: 수신된 JSON 메시지를 파싱
+- `function` 노드: 데이터 처리 및 알림 로직 구현
+- `dashboard` 노드: 데이터 시각화
+
+function 노드 코드 예시:
+```javascript
+const moisture = msg.payload.moisture;
+msg.payload = moisture;
+
+if (moisture < 30) {
+    node.warn("토양이 건조합니다. 물을 주세요!");
+}
+
+return msg;
 ```
 
 ## 🧮 주요 기능
 
-1. **수분 함량 계산**: ADC 값을 퍼센트로 변환 (ESP32에서 수행)
-   
-2. **임계값 설정 및 알림** (라즈베리 파이에서 처리):
-   ```python
-   if moisture_percent < THRESHOLD:
-       print("물 주세요!")
-   ```
-
-3. **워터 펌프 제어** (ESP32에서 수행, 선택적):
-   ```cpp
-   const int pumpPin = 13;  // GPIO 13 for pump control
-   
-   void controlPump(bool status) {
-     digitalWrite(pumpPin, status ? HIGH : LOW);
-   }
-   ```
-
-4. **데이터 전송**: ESP32에서 라즈베리 파이로 MQTT를 통해 데이터 전송
-   ```cpp
-   // ESP32 코드
-   #include <PubSubClient.h>
-   // MQTT 설정 코드 생략
-   
-   client.publish("garden/moisture", String(moisturePercent).c_str());
-   ```
-
-## 🐍 라즈베리 파이 Python 코드
-
-```python
-import paho.mqtt.client as mqtt
-import json
-
-MQTT_BROKER = "localhost"
-MQTT_TOPIC = "garden/moisture"
-THRESHOLD = 30
-
-def on_message(client, userdata, message):
-    payload = json.loads(message.payload.decode())
-    moisture_percent = payload["moisture"]
-    print(f"Moisture: {moisture_percent}%")
-    
-    if moisture_percent < THRESHOLD:
-        print("Soil is dry. Consider watering.")
-
-client = mqtt.Client()
-client.on_message = on_message
-
-client.connect(MQTT_BROKER, 1883)
-client.subscribe(MQTT_TOPIC)
-
-try:
-    print("Listening for moisture data...")
-    client.loop_forever()
-except KeyboardInterrupt:
-    print("Program stopped")
-finally:
-    client.disconnect()
-```
-
-## 📊 데이터 분석 및 시각화
-
-- InfluxDB를 사용한 시계열 데이터 저장
-- Grafana로 실시간 대시보드 구현
+1. **수분 함량 측정**: ESP32에서 센서 데이터 읽기
+2. **데이터 전송**: ESP32에서 AWS IoT Core로 MQTT를 통해 데이터 전송
+3. **데이터 처리 및 시각화**: Node-RED에서 데이터 수신, 처리, 대시보드 표시
+4. **알림**: 임계값 기반 알림 (Node-RED에서 처리)
 
 ## 🚀 심화 학습
 
-1. 머신러닝 모델로 수분 예측 (라즈베리 파이에서 TensorFlow Lite 사용)
-2. 다중 ESP32 및 센서 통합
-3. 자동 급수 시스템 구현 (ESP32에서 펌프 제어)
+1. AWS Lambda를 사용한 서버리스 데이터 처리
+2. Amazon DynamoDB를 활용한 장기 데이터 저장
+3. AWS SNS를 이용한 모바일 푸시 알림 구현
 
 ## ⚠️ 주의사항
 
 - 전기 연결 시 안전에 유의
-- 물과 전자기기 접촉 주의
+- AWS 프리 티어 사용량 제한 확인
 - ESP32 및 라즈베리 파이 5 발열 관리
 
 ## 🔗 시스템 구조
@@ -201,10 +235,10 @@ finally:
 ```mermaid
 graph TD
     A[토양 수분 센서] -->|아날로그 신호| B[ESP32]
-    B -->|MQTT| C[라즈베리 파이 5]
-    C -->|데이터 처리| D[InfluxDB]
-    D -->|시각화| E[Grafana 대시보드]
-    C -->|조건부 작동| F[워터 펌프]
+    B -->|MQTT| C[AWS IoT Core]
+    C -->|MQTT| D[Node-RED]
+    D -->|데이터 처리| E[Node-RED 대시보드]
+    D -->|조건부 알림| F[사용자 알림]
 ```
 
-이 구조는 센서 데이터 수집부터 시각화까지의 전체 흐름을 보여줍니다.
+이 구조는 센서 데이터 수집부터 시각화 및 알림까지의 전체 흐름을 보여줍니다.
