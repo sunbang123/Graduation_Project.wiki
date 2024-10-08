@@ -294,3 +294,206 @@ graph TD
 또는
 
 릴레이 모듈로("제어 신호 어댑터" 또는 "전력 제어 어댑터") 차량용 공기청정기 제어하기
+
+-> 해당 프로토타입
+
+# 🌬️ ESP32와 라즈베리 파이를 이용한 미세먼지 감지 자동 공기청정기 제어 시스템
+
+## 📋 준비물
+
+| 항목 | 수량 |
+|------|------|
+| 라즈베리 파이 5 | 1 |
+| ESP32 개발 보드 | 1 |
+| 아날로그 미세먼지 센서 (예: GP2Y1010AU0F) | 1 |
+| 릴레이 모듈 (3.3V) | 1 |
+| 소형 공기청정기 | 1 |
+| 점퍼 와이어 | 다수 |
+| 마이크로 SD 카드 (32GB 권장) | 1 |
+| USB 케이블 (ESP32용) | 1 |
+| 라즈베리 파이 및 ESP32 전원 공급 장치 | 각 1 |
+
+## 🔧 하드웨어 설정
+
+1. ESP32와 미세먼지 센서 연결:
+   - VCC를 ESP32의 3.3V에 연결
+   - GND를 ESP32의 GND에 연결
+   - 아날로그 출력을 ESP32의 GPIO 36 (ADC)에 연결
+
+2. 라즈베리 파이와 릴레이 모듈 연결:
+   - VCC를 라즈베리 파이의 3.3V에 연결
+   - GND를 라즈베리 파이의 GND에 연결
+   - 신호 핀을 라즈베리 파이의 GPIO 18에 연결
+
+3. 공기청정기 연결:
+   - 공기청정기의 전원 케이블을 릴레이의 NO(Normally Open)와 COM(Common) 단자에 연결
+
+4. ESP32와 라즈베리 파이 연결:
+   - ESP32의 TX를 라즈베리 파이의 GPIO 14 (UART RX)에 연결
+   - ESP32의 RX를 라즈베리 파이의 GPIO 15 (UART TX)에 연결
+
+## 회로도
+
+```
+[ESP32 부분]
+     3.3V
+      |
+      |---> 미세먼지 센서(VCC)
+      |
+    미세먼지 센서(아날로그 출력) -----> GPIO 36 (ADC)
+      |
+     GND -----> 미세먼지 센서(GND)
+
+[라즈베리 파이 부분]
+     3.3V ------> 릴레이 모듈(VCC)
+     
+    GPIO 18 ---> 릴레이 모듈(신호 핀)
+     
+     GND -----> 릴레이 모듈(GND)
+     
+    릴레이(NO) ---> 공기청정기(전원선)
+    릴레이(COM) ---> 전원 콘센트
+
+[ESP32와 라즈베리 파이 연결]
+    ESP32 TX -----> 라즈베리 파이 GPIO 14 (UART RX)
+    ESP32 RX <----- 라즈베리 파이 GPIO 15 (UART TX)
+```
+
+## 💨 시스템 구성
+
+1. **ESP32**
+   - 기능: 미세먼지 센서 데이터 읽기 및 처리
+   - 연결: 아날로그 미세먼지 센서, UART 통신(라즈베리 파이와)
+
+2. **아날로그 미세먼지 센서**
+   - 기능: 미세먼지 농도 측정
+   - ESP32 연결: GPIO 36 (ADC)
+
+3. **라즈베리 파이 5**
+   - 기능: 데이터 처리, 저장, 웹 인터페이스 제공, 공기청정기 제어
+   - 연결: UART 통신(ESP32와), 릴레이 모듈
+
+4. **릴레이 모듈**
+   - 기능: 공기청정기 전원 제어
+   - 라즈베리 파이 연결: GPIO 18 (디지털 출력)
+
+5. **소형 공기청정기**
+   - 기존 제품 사용, 릴레이를 통해 전원 제어
+
+## 🔍 ESP32 코드 (Arduino IDE)
+
+```cpp
+#include <HardwareSerial.h>
+
+const int dustPin = 36;
+const int ledPin = 22;  // 센서의 LED 제어용 (필요한 경우)
+
+unsigned long lastTime = 0;
+unsigned long sampleTime = 280;
+unsigned long deltaTime = 40;
+int dustVal = 0;
+
+void setup() {
+  Serial.begin(115200);  // 라즈베리 파이와의 통신용
+  pinMode(ledPin, OUTPUT);
+}
+
+void loop() {
+  if ((millis() - lastTime) > sampleTime) {
+    digitalWrite(ledPin, LOW);
+    delayMicroseconds(sampleTime);
+    dustVal = analogRead(dustPin);
+    delayMicroseconds(deltaTime);
+    digitalWrite(ledPin, HIGH);
+    lastTime = millis();
+
+    // 센서 값을 미세먼지 농도로 변환 (센서 사양에 따라 조정 필요)
+    float voltage = dustVal * (3.3 / 4095.0);
+    float dustDensity = 0.17 * voltage - 0.1;
+    
+    if (dustDensity < 0) {
+      dustDensity = 0;
+    }
+
+    // 라즈베리 파이로 데이터 전송
+    Serial.println(dustDensity);
+  }
+}
+```
+
+## 🔍 라즈베리 파이 Python 코드
+
+```python
+import serial
+import time
+import RPi.GPIO as GPIO
+
+# GPIO 설정
+GPIO.setmode(GPIO.BCM)
+RELAY_PIN = 18
+GPIO.setup(RELAY_PIN, GPIO.OUT)
+
+# UART 설정
+ser = serial.Serial('/dev/ttyAMA0', 115200)
+
+# 미세먼지 농도 임계값 (μg/m³)
+DUST_THRESHOLD = 35  # 예시 값, 실제 사용 시 조정 필요
+
+def read_dust_density():
+    if ser.in_waiting > 0:
+        try:
+            return float(ser.readline().decode().strip())
+        except ValueError:
+            return None
+    return None
+
+def control_air_purifier(density):
+    if density is not None:
+        if density > DUST_THRESHOLD:
+            GPIO.output(RELAY_PIN, GPIO.HIGH)  # 공기청정기 켜기
+            print(f"미세먼지 농도 높음 ({density:.2f} μg/m³). 공기청정기 켜짐.")
+        else:
+            GPIO.output(RELAY_PIN, GPIO.LOW)   # 공기청정기 끄기
+            print(f"미세먼지 농도 정상 ({density:.2f} μg/m³). 공기청정기 꺼짐.")
+
+try:
+    while True:
+        dust_density = read_dust_density()
+        if dust_density is not None:
+            control_air_purifier(dust_density)
+        time.sleep(1)  # 1초마다 체크
+
+except KeyboardInterrupt:
+    GPIO.cleanup()
+    ser.close()
+    print("프로그램 종료")
+```
+
+## 🔗 시스템 구조
+
+```mermaid
+graph TD
+    A[아날로그 미세먼지 센서] -->|아날로그 신호| B[ESP32]
+    B -->|UART| C[라즈베리 파이 5]
+    C -->|GPIO 제어| D[릴레이 모듈]
+    D -->|전원 제어| E[소형 공기청정기]
+    C -->|데이터 저장/분석| F[로컬 데이터베이스]
+    C -->|원격 모니터링| G[웹 인터페이스]
+```
+
+이 프로젝트는 ESP32를 사용하여 아날로그 미세먼지 센서 데이터를 읽고, 이를 라즈베리 파이로 전송합니다. 라즈베리 파이는 받은 데이터를 기반으로 공기청정기를 제어하고, 데이터 저장 및 웹 인터페이스를 제공합니다.
+
+## 🚀 확장 가능성
+
+1. **실시간 데이터 시각화**: Grafana나 Matplotlib을 사용하여 미세먼지 농도 추이를 그래프로 표시
+2. **머신러닝 기반 예측**: 수집된 데이터를 기반으로 미세먼지 농도 예측 모델 개발
+3. **다중 센서 지원**: 여러 개의 ESP32와 센서를 사용하여 넓은 공간의 미세먼지 분포 측정
+4. **스마트홈 통합**: HomeAssistant 등의 플랫폼과 연동하여 종합적인 스마트홈 시스템 구축
+
+## ⚠️ 주의사항
+
+- 전기 작업 시 안전에 유의하세요. 필요하다면 전문가의 도움을 받으세요.
+- 미세먼지 센서의 정확한 캘리브레이션이 필요합니다. 센서 데이터시트를 참조하세요.
+- ESP32와 라즈베리 파이의 전원 관리에 주의하세요.
+- 정기적으로 시스템을 점검하고, 센서를 청소하여 정확도를 유지하세요.
+- 공기청정기 제어 시 제조사의 권장사항을 준수하세요.
