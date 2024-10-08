@@ -42,6 +42,15 @@ while True:
 
 - 구조도 그림과 똑같은 모션센서를 사용함.
 
+https://github.com/user-attachments/assets/3319066a-1523-476e-9dd4-0fe909015d4f
+
+<img width="600" alt="Untitled (24)" src="https://github.com/user-attachments/assets/c5444103-51fe-4870-90dc-182a5e9b792d">
+
+
+### 결과
+
+
+
 * * *
 # 🌱 ESP32 및 라즈베리 파이 5를 이용한 토양 수분 센서 실습 가이드 (AWS IoT & Node-RED)
 
