@@ -506,3 +506,15 @@ graph TD
 - ESP32와 라즈베리 파이의 전원 관리에 주의하세요.
 - 정기적으로 시스템을 점검하고, 센서를 청소하여 정확도를 유지하세요.
 - 공기청정기 제어 시 제조사의 권장사항을 준수하세요.
+
+***
+
+홈어시스턴트 설치
+
+
+```
+python3 -m venv homeassistant
+cd homeassistant
+source bin/activate
+pip3 install homeassistant
+```
