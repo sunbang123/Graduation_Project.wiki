@@ -522,3 +522,7 @@ cd homeassistant
 source bin/activate
 pip3 install homeassistant
 ```
+
+<img width="316" alt="image" src="https://github.com/user-attachments/assets/71e874ac-187e-4b91-bd23-06c946f81676">
+
+파이썬 3.12로 업그레이드요구
