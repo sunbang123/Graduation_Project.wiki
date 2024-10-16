@@ -1,3 +1,7 @@
+
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/f10750b2-522c-4dc0-bc19-aab48113e17c">
+저장공간확인
+
 # Prototype Practice
 
 > 🔧 프로토타입 구현
