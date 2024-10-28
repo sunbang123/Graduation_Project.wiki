@@ -2,7 +2,7 @@
 
 ***
 
-- 
+- [중간 발표](https://github.com/sunbang123/Graduation_Project/wiki/%EC%A4%91%EA%B0%84-%EB%B0%9C%ED%91%9C)
 
 ***
 
