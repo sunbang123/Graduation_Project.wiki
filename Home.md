@@ -2,6 +2,10 @@
 
 ***
 
+- 
+
+***
+
 - [10월16일 회의록](https://github.com/sunbang123/Graduation_Project/wiki/10%EC%9B%9416%EC%9D%BC-%ED%9A%8C%EC%9D%98%EB%A1%9D)
 
 - [10월 28일 회의록](https://github.com/sunbang123/Graduation_Project/wiki/10%EC%9B%94-28%EC%9D%BC-%ED%9A%8C%EC%9D%98%EB%A1%9D)
