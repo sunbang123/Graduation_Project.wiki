@@ -1,4 +1,8 @@
 
+<img width="1273" alt="image" src="https://github.com/user-attachments/assets/6ff36a9a-9669-481a-a579-d4fab0b63663">
+
+
+***
 <img width="500" alt="image" src="https://github.com/user-attachments/assets/f10750b2-522c-4dc0-bc19-aab48113e17c">
 저장공간확인
 
