@@ -395,3 +395,323 @@ mqtt:
 - 보안 설정
 
 </details>
+
+
+<details>
+<summary><h2>Home Assistant 문제 해결 가이드</h2><span style="color:gray;">(정보를 확인하려면 클릭하세요!)</span></summary>
+
+# Home Assistant 문제 해결 가이드
+
+## 기본 문제 해결 절차
+
+### 1. 로그 확인하기
+- 위치: configuration 디렉토리의 `home-assistant.log` 파일
+- 로그 파일은 Home Assistant 시작 시 초기화됨
+- 모든 경고와 오류 메시지가 기록됨
+
+## 일반적인 문제 해결
+
+### 통합구성이 표시되지 않는 경우
+1. `home-assistant.log` 파일에서 관련 오류 확인
+2. 설정 파일의 구문 오류 확인
+3. 필수 종속성 설치 여부 확인
+4. Home Assistant 재시작 시도
+
+### 설정 파일 문제
+
+#### 일반적인 설정 파일 문제
+1. UTF-8 인코딩 확인
+2. YAML 구문 검증
+3. 중복 섹션 확인
+4. 필수 설정 누락 확인
+
+```yaml
+# 올바른 구성 예시
+sensor:
+  - platform: forecast
+    ...
+  - platform: bitcoin
+    ...
+
+# 잘못된 구성 예시 (중복 섹션)
+sensor:
+  platform: forecast
+    ...
+sensor:
+  platform: bitcoin
+    ...
+```
+
+#### 여러 파일 사용 시 주의사항
+```yaml
+# configuration.yaml
+light: !include devices/lights.yaml
+sensor: !include devices/sensors.yaml
+
+# lights.yaml
+- platform: hyperion
+  host: 192.168.1.98
+  
+# sensors.yaml
+- platform: mqtt
+  name: "방 습도"
+  state_topic: "room/humidity"
+```
+
+### 엔티티 이름 규칙
+유효한 문자:
+- 소문자
+- 숫자
+- 밑줄(_)
+
+주의사항:
+- 밑줄로 시작하거나 끝나면 안 됨
+- 다른 특수문자 사용 불가
+- UI에서 자동 검증됨
+
+## 디버그 로그 활성화 및 진단
+
+### 디버그 로그 활성화 방법
+1. Settings > Devices & services 이동
+2. 문제가 있는 통합구성 카드 선택
+3. 'Enable Debug Logging' 선택
+4. 오류 재현
+5. 'Disable Debug Logging' 선택하여 로그 파일 다운로드
+
+### 진단 정보 다운로드
+1. 통합구성 상세 페이지에서 메뉴(점 3개) 선택
+2. 'Download Diagnostics' 선택
+3. 진단 파일 저장
+
+### 예기치 않은 재시작이나 충돌 처리
+디버그 모드 활성화:
+```yaml
+# configuration.yaml
+homeassistant:
+  debug: true
+```
+주의: 성능에 영향을 줄 수 있으므로 장기 사용은 권장하지 않음
+
+## 종속성 문제 해결
+
+### 종속성 설치 실패 시
+1. Home Assistant 재시작
+2. 로그에서 구체적인 오류 확인
+3. 필요한 패키지 수동 설치
+4. 재시작 후 재확인
+
+## 문제 보고 시 준비사항
+1. 디버그 로그 파일
+2. 진단 정보 파일
+3. 설정 파일 관련 내용
+4. 오류 재현 방법
+5. Home Assistant 버전 정보
+
+## 고급 문제 해결 팁
+
+### 로그 레벨 설정
+```yaml
+logger:
+  default: warning
+  logs:
+    homeassistant.components.문제_컴포넌트: debug
+```
+
+### 안전 모드 시작
+심각한 문제 발생 시 안전 모드로 시작하여 문제 해결:
+1. Home Assistant 중지
+2. 설정 파일 백업
+3. 최소 설정으로 시작
+4. 단계적으로 설정 추가
+
+### 성능 문제 해결
+1. 로그 모니터링
+2. 리소스 사용량 확인
+3. 불필요한 통합구성 비활성화
+4. 자동화 규칙 최적화
+
+</details>
+
+<details>
+<summary><h2>Home Assistant 설정 파일 분할 가이드</h2><span style="color:gray;">(정보를 확인하려면 클릭하세요!)</span></summary>
+
+
+# Home Assistant 설정 파일 분할 가이드
+
+## 설정 파일 분할 기본 개념
+
+### 핵심 설정 파일 구조
+```yaml
+# configuration.yaml 핵심 구성
+homeassistant:
+  # Home Assistant 인스턴스 이름
+  name: "내 홈어시스턴트"
+  # 일출/일몰 계산을 위한 위치 정보
+  latitude: 37
+  longitude: 127
+  # 단위 시스템 ('metric' 또는 'us_customary')
+  unit_system: metric
+  # 시간대 설정
+  time_zone: "Asia/Seoul"
+  # 사용자 정의 설정 포함
+  customize: !include customize.yaml
+```
+
+## 파일 분할 방법
+
+### 1. 기본 분할 방식
+주요 기능별로 파일 분리:
+```yaml
+# configuration.yaml
+automation: !include automation.yaml
+zone: !include zone.yaml
+sensor: !include sensor.yaml
+switch: !include switch.yaml
+device_tracker: !include device_tracker.yaml
+```
+
+### 2. 고급 분할 방식
+4가지 고급 include 옵션:
+
+1. **!include_dir_list**
+   - 디렉토리의 내용을 리스트로 반환
+   - 파일명 알파벳 순으로 정렬
+   ```yaml
+   # configuration.yaml
+   automation: !include_dir_list automation/presence/
+   ```
+
+2. **!include_dir_named**
+   - 디렉토리 내용을 파일명 기준 사전으로 반환
+   ```yaml
+   # configuration.yaml
+   alexa:
+     intents: !include_dir_named alexa/
+   ```
+
+3. **!include_dir_merge_list**
+   - 여러 파일의 리스트를 하나로 병합
+   ```yaml
+   # configuration.yaml
+   automation: !include_dir_merge_list automation/
+   ```
+
+4. **!include_dir_merge_named**
+   - 여러 파일의 설정을 하나의 사전으로 병합
+   ```yaml
+   # configuration.yaml
+   group: !include_dir_merge_named group/
+   ```
+
+## 실제 적용 예시
+
+### 1. 자동화 설정 분할
+```yaml
+# automation/lights/
+# turn_light_on.yaml
+alias: "조명 켜기"
+triggers:
+  - platform: sun
+    event: sunset
+actions:
+  - service: light.turn_on
+    target:
+      entity_id: light.living_room
+
+# turn_light_off.yaml
+alias: "조명 끄기"
+triggers:
+  - platform: sun
+    event: sunrise
+actions:
+  - service: light.turn_off
+    target:
+      entity_id: light.living_room
+```
+
+### 2. 그룹 설정 분할
+```yaml
+# groups/interior.yaml
+거실:
+  name: "거실"
+  entities:
+    - light.living_room
+    - media_player.tv
+    - climate.living_room
+
+침실:
+  name: "침실"
+  entities:
+    - light.bedroom
+    - climate.bedroom
+```
+
+### 3. 센서 설정 분할
+```yaml
+# sensors/environmental.yaml
+- platform: temperature
+  name: "거실 온도"
+  entity_id: sensor.living_room_temp
+
+- platform: humidity
+  name: "거실 습도"
+  entity_id: sensor.living_room_humidity
+```
+
+## 주의사항 및 팁
+
+### 들여쓰기 규칙
+- 기본 들여쓰기: 2칸
+- 리스트 항목: 하이픈(-) 다음 1칸
+- 잘못된 들여쓰기는 오류의 주요 원인
+
+### 파일 확장자
+- `.yaml` 확장자만 지원
+- `.yml`은 지원되지 않음
+
+### 주석 사용
+```yaml
+### 조명 자동화 ###############
+- platform: light
+  name: living_room
+  # 거실 메인 조명
+  entities:
+    - light.ceiling
+    - light.table_lamp
+
+### 센서 설정 ################
+- platform: temperature
+  # 온도 센서 설정
+```
+
+### UI와 YAML 혼합 사용
+```yaml
+# configuration.yaml
+# 수동 작성 자동화
+automation manual: !include_dir_merge_list automations/
+
+# UI에서 생성한 자동화
+automation ui: !include automations.yaml
+```
+
+## 디버깅 및 문제 해결
+
+### 설정 검증
+1. Home Assistant 설정 검사 도구 사용
+2. YAML 문법 검사기 활용
+3. 로그 파일 확인
+
+### 일반적인 오류
+- 들여쓰기 불일치
+- 파일 경로 오류
+- 중복된 설정
+- 잘못된 참조
+
+## 모범 사례
+1. 논리적인 파일 구조 유지
+2. 명확한 파일 이름 사용
+3. 주석으로 설정 문서화
+4. 정기적인 백업 유지
+5. 변경 사항 단계적 적용
+
+</details>
