@@ -1,4 +1,4 @@
-<img src="https://github.com/user-attachments/assets/6b048cf3-d35c-4c03-be6d-e9cccf5e6756">
+<img src="https://github.com/user-attachments/assets/6b048cf3-d35c-4c03-be6d-e9cccf5e6756" width="400px">
 
 ESP32의 GPIO(일반 용도 입출력) 핀은 다양한 실용적인 응용 프로그램에서 입력이나 출력으로 사용할 수 있습니다. GPIO는 스위치의 상태나 센서 데이터를 읽기 위해 입력으로 구성할 수 있으며, LED 제어나 모터 구동을 위해 출력으로 구성할 수 있습니다.
 
