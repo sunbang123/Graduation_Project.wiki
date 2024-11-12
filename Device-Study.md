@@ -1,11 +1,4 @@
 <details>
-<summary><h2>양식</h2><span style="color:gray;">(정보를 확인하려면 클릭하세요!)</span></summary>
-
-</details>
-
-***
-
-<details>
 <summary><h2>ESP32 GPIO</h2><span style="color:gray;">(정보를 확인하려면 클릭하세요!)</span></summary>
 
 <img src="https://github.com/user-attachments/assets/6b048cf3-d35c-4c03-be6d-e9cccf5e6756" width="400px">
