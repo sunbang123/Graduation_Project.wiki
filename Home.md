@@ -23,3 +23,5 @@
 * * *
 
 - [Prototype Practice](https://github.com/sunbang123/Graduation_Project/wiki/Prototype-Practice)
+
+- [Device Study](https://github.com/sunbang123/Graduation_Project/wiki/Device-Study)
