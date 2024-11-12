@@ -269,3 +269,129 @@ logger:
 
 </details>
 
+***
+
+<details>
+<summary><h2>Home Assistant Configuration.yaml</h2><span style="color:gray;">(정보를 확인하려면 클릭하세요!)</span></summary>
+
+# Home Assistant Configuration.yaml 설정 가이드
+
+## 개요
+Configuration.yaml은 Home Assistant의 핵심 설정 파일입니다. 대부분의 설정은 UI를 통해 가능하지만, 일부 통합 기능은 이 파일을 직접 편집해야 합니다.
+
+## 파일 접근 및 편집 방법
+
+### 설치 방식별 파일 접근 방법
+
+1. **Home Assistant Operating System 사용자**
+   - File editor 애드온 설치 (초보자 추천)
+   - Studio Code Server 애드온 설치 (고급 기능 필요 시)
+   - Samba 애드온 설치 (로컬 편집기 사용 시)
+
+2. **Home Assistant Supervised 사용자**
+   - File editor 애드온
+   - Studio Code Server 애드온
+   - Samba 애드온
+
+3. **Home Assistant Container/Core 사용자**
+   - 직접 파일시스템 접근
+
+### 설정 디렉토리 위치
+
+설치 방식별 기본 위치:
+- Operating System: `/config` 폴더
+- Container: 마운트된 config 폴더
+- Core: `~/.homeassistant` (기본값)
+
+설정 디렉토리 확인 방법:
+1. Settings > System > Repairs 이동
+2. 우측 상단 메뉴(점 3개) > System information 선택
+3. Configuration directory 항목 확인
+
+## 설정 파일 검증
+
+### 설정 유효성 검사 방법
+- 설정 변경 후 자동으로 검사됨
+- Home Assistant 재시작 시 자동 검사
+- 수동 검사 가능 (설치 유형별 방법 상이)
+
+### 설치 유형별 검사 방법
+1. Operating System: 시스템 패널에서 검사
+2. Supervised: 관리자 패널에서 검사
+3. Container: Docker 명령어로 검사
+4. Core: 커맨드라인에서 검사
+
+## 설정 적용하기
+
+### 설정 리로드
+1. Settings 메뉴로 이동
+2. 우측 상단 메뉴(점 3개) 선택
+3. Restart Home Assistant > Quick reload 선택
+
+### 전체 재시작
+설정이 적용되지 않을 경우:
+1. Settings 메뉴로 이동
+2. Restart Home Assistant 선택
+   - 주의: 자동화와 스크립트가 중단됨
+
+## 문제 해결 팁
+
+### 일반적인 문제 해결 방법
+1. 구문 오류 확인
+2. 들여쓰기 확인 (YAML은 들여쓰기에 민감)
+3. 로그 확인
+4. 백업 유지
+
+### YAML 작성 시 주의사항
+```yaml
+# 올바른 예시
+light:
+  - platform: mqtt
+    name: "거실등"
+    state_topic: "home/light/status"
+
+# 잘못된 예시
+light:
+- platform: mqtt
+  name: "거실등"
+    state_topic: "home/light/status"  # 들여쓰기 불일치
+```
+
+## 고급 설정 옵션
+
+### 설정 파일 분할
+큰 설정 파일을 관리하기 쉽게 분할할 수 있습니다:
+```yaml
+# configuration.yaml
+homeassistant:
+  packages: !include_dir_named packages
+
+# 분할된 설정 파일들은 packages/ 디렉토리에 저장
+```
+
+### 비밀 정보 관리
+민감한 정보는 별도의 secrets.yaml 파일에 저장:
+```yaml
+# secrets.yaml
+mqtt_password: "your_secret_password"
+
+# configuration.yaml
+mqtt:
+  password: !secret mqtt_password
+```
+
+## 유용한 팁
+1. 변경 전 항상 백업
+2. 작은 단위로 변경 후 테스트
+3. 주석 활용하여 설정 문서화
+4. 정기적으로 설정 검증
+5. 중요 변경 시 전체 재시작 권장
+
+## 관련 주제
+- YAML 문법
+- 백업 생성 및 복원
+- 개발자 도구를 통한 YAML 설정 리로드
+- 파일 접근 설정
+- 보안 설정
+
+</details>
