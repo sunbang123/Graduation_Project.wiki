@@ -31,3 +31,5 @@
 - [Home Assistant Study](https://github.com/sunbang123/Graduation_Project/wiki/Home-Assistant-Study)
 
 - [Node‐RED Study](https://github.com/sunbang123/Graduation_Project/wiki/Node%E2%80%90RED-Study)
+
+- [Build Home modeling](https://github.com/sunbang123/Graduation_Project/wiki/Build-Home-modeling)
