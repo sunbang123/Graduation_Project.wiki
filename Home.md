@@ -14,6 +14,8 @@
 
 - ### [진행사항 발표](https://github.com/sunbang123/Graduation_Project/wiki/%EC%A7%84%ED%96%89%EC%82%AC%ED%95%AD-%EB%B0%9C%ED%91%9C)
 
+> 달라진 구성도 그리기!
+
 ***
 
 - [week_1 (프로젝트 기획안)](https://github.com/sunbang123/Graduation_Project/wiki/week_1-(%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EA%B8%B0%ED%9A%8D%EC%95%88))
