@@ -16,6 +16,8 @@
 
 - [11월 28일 진행사항](https://github.com/sunbang123/Graduation_Project/wiki/11%EC%9B%94-28%EC%9D%BC-%EC%A7%84%ED%96%89%EC%82%AC%ED%95%AD)
 
+- [12월 6일 회의록](https://github.com/sunbang123/Graduation_Project/wiki/12%EC%9B%94-6%EC%9D%BC-%ED%9A%8C%EC%9D%98%EB%A1%9D)
+
 > 달라진 구성도 그리기!
 
 ***
