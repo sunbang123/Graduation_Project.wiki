@@ -20,6 +20,8 @@
 
 - [12월 13일 회의록](https://github.com/sunbang123/Graduation_Project/wiki/12%EC%9B%94-13%EC%9D%BC-%ED%9A%8C%EC%9D%98%EB%A1%9D)
 
+- ### [졸업프로젝트 결과](https://github.com/sunbang123/Graduation_Project/wiki/%EC%A1%B8%EC%97%85-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EA%B2%B0%EA%B3%BC%EB%AC%BC)
+
 ***
 
 - [week_1 (프로젝트 기획안)](https://github.com/sunbang123/Graduation_Project/wiki/week_1-(%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EA%B8%B0%ED%9A%8D%EC%95%88))
