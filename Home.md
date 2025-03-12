@@ -1,1 +1,1 @@
-<img width="1200" alt="image" src="https://github.com/user-attachments/assets/2c5f991f-6ea6-4311-befb-39116db1584f" />
+<a href="/sunbang123/Graduation_Project/wiki/%EC%A1%B8%EC%97%85-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EA%B2%B0%EA%B3%BC%EB%AC%BC"><img width="1200" alt="image" src="https://github.com/user-attachments/assets/2c5f991f-6ea6-4311-befb-39116db1584f" /></a>
